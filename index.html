@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ball Sort</title>
+  <link rel="stylesheet" href="style.css">
+  <style>:root { --bg: #1b2433; --accent: #6fd3ff; }</style>
+</head>
+<body>
+  <main id="game-container">
+    <canvas id="game" aria-label="Ball Sort game area"></canvas>
+
+    <div class="topbar">
+      <button id="pause-btn" class="icon-btn" type="button" aria-label="Pause"></button>
+      <button id="mute-btn" class="icon-btn" type="button" aria-label="Mute"></button>
+    </div>
+
+    <!-- Menu / pausa / fine partita -->
+    <div id="overlay" class="overlay">
+      <div class="overlay-content">
+        <h1 id="overlay-title"></h1>
+        <p id="overlay-text"></p>
+        <div id="overlay-choices"></div>
+        <div id="overlay-buttons"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Percorsi SEMPRE relativi: il gioco viene pubblicato in /<nome-repo>/play/ -->
+  <script>window.PP_INFO = {"howToPlay": "Tap a tube to pick up its top ball, then tap another tube to drop it there. A ball can go into an empty tube or onto a ball of the same colour, if there is room. Fill every tube with four balls of one colour to finish the level.", "controls": [{"input": "Tap / Click", "action": "Pick up and drop balls"}, {"input": "1 – 9, 0", "action": "Select a tube with the keyboard"}, {"input": "Z", "action": "Undo"}, {"input": "Esc / P", "action": "Pause"}], "tips": ["Keep at least one tube empty for as long as you can.", "Move balls onto matching colours before using an empty tube.", "Look for colours whose last ball is near the top: they are easy to finish.", "The extra tube is a lifeline: save it for the hardest levels."]};</script>
+  <script src="kit.js"></script>
+  <script src="art.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

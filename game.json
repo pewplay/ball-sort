@@ -1,0 +1,64 @@
+{
+  "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
+  "title": "Ball Sort",
+  "description": "Sort coloured balls into glass tubes until every tube holds a single colour. A calm, satisfying sorting puzzle, free to play in your browser.",
+  "about": "Ball Sort is a relaxing colour-sorting puzzle set on a laboratory bench. A row of glass tubes holds coloured balls, all mixed up, plus a couple of empty tubes. Your job is to sort them so that every tube contains four balls of a single colour.\n\nYou can only move the ball at the top of a tube, and only onto a ball of the same colour or into an empty tube, and each tube holds four balls. When several balls of the same colour sit together at the top, they travel together. That simple rule turns every level into a little planning problem: one careless move can fill your free tubes and leave you stuck.\n\nLevels start with three colours and gradually add more, up to twelve. If you get into trouble you can undo moves, restart the level, or add one extra empty tube per level. There is no timer and no score to chase: just find the moves that put everything in order.",
+  "howToPlay": "Tap a tube to pick up its top ball, then tap another tube to drop it there. A ball can go into an empty tube or onto a ball of the same colour, if there is room. Fill every tube with four balls of one colour to finish the level.",
+  "controls": [
+    {
+      "input": "Tap / Click",
+      "action": "Pick up and drop balls"
+    },
+    {
+      "input": "1 – 9, 0",
+      "action": "Select a tube with the keyboard"
+    },
+    {
+      "input": "Z",
+      "action": "Undo"
+    },
+    {
+      "input": "Esc / P",
+      "action": "Pause"
+    }
+  ],
+  "tips": [
+    "Keep at least one tube empty for as long as you can.",
+    "Move balls onto matching colours before using an empty tube.",
+    "Look for colours whose last ball is near the top: they are easy to finish.",
+    "The extra tube is a lifeline: save it for the hardest levels."
+  ],
+  "faq": [
+    {
+      "question": "Is Ball Sort free to play?",
+      "answer": "Yes. Ball Sort is free and runs in your browser, with no download or account."
+    },
+    {
+      "question": "Can every level be solved?",
+      "answer": "Yes, with careful play. If you get stuck, undo a few moves, restart, or add an extra tube."
+    },
+    {
+      "question": "Is my progress saved?",
+      "answer": "Yes. The game remembers the highest level you reached in this browser."
+    }
+  ],
+  "category": "Puzzle",
+  "tags": [
+    "ball sort",
+    "sorting puzzle",
+    "colour sort",
+    "puzzle",
+    "relaxing"
+  ],
+  "author": "PewPlay",
+  "playMode": "SinglePlayer",
+  "orientation": "any",
+  "cover": "cover.jpg",
+  "screenshots": [
+    "screenshots/1.jpg",
+    "screenshots/2.jpg",
+    "screenshots/3.jpg"
+  ],
+  "added": "2026-12-01",
+  "draft": false
+}
