@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Ball Sort</title>
   <link rel="stylesheet" href="style.css">
-  <style>:root { --bg: #1b2433; --accent: #6fd3ff; }</style>
+  <style>:root { --bg: #0a0a0f; --accent: #7c5cfc; }</style>
 </head>
 <body>
   <main id="game-container">
@@ -28,9 +28,8 @@
   </main>
 
   <!-- Percorsi SEMPRE relativi: il gioco viene pubblicato in /<nome-repo>/play/ -->
-  <script>window.PP_INFO = {"howToPlay": "Tap a tube to pick up its top ball, then tap another tube to drop it there. A ball can go into an empty tube or onto a ball of the same colour, if there is room. Fill every tube with four balls of one colour to finish the level.", "controls": [{"input": "Tap / Click", "action": "Pick up and drop balls"}, {"input": "1 – 9, 0", "action": "Select a tube with the keyboard"}, {"input": "Z", "action": "Undo"}, {"input": "Esc / P", "action": "Pause"}], "tips": ["Keep at least one tube empty for as long as you can.", "Move balls onto matching colours before using an empty tube.", "Look for colours whose last ball is near the top: they are easy to finish.", "The extra tube is a lifeline: save it for the hardest levels."]};</script>
+  <script>window.PP_INFO = {"howToPlay": "Tap a tube to pick up its top ball, then tap another tube to drop it there. A ball can go into an empty tube or onto a ball of the same colour, if there is room. Fill every tube with four balls of one colour to finish the level. With the keyboard, move the marker with the arrow keys and press Space or Enter to pick up and drop.", "controls": [{"input": "Tap / Click", "action": "Pick up and drop balls"}, {"input": "← / → (A / D), ↑ / ↓", "action": "Move the tube marker"}, {"input": "Space / Enter", "action": "Pick up or drop on the marked tube"}, {"input": "1 – 9, 0", "action": "Select one of the first ten tubes"}, {"input": "Z / U", "action": "Undo"}, {"input": "T", "action": "Add the extra tube"}, {"input": "R", "action": "Restart the level"}, {"input": "Esc / P", "action": "Pause"}], "tips": ["Keep at least one tube empty for as long as you can.", "Move balls onto matching colours before using an empty tube.", "Look for colours whose last ball is near the top: they are easy to finish.", "The extra tube is a lifeline: save it for the hardest levels.", "Use the symbols on the balls when two colours look similar."]};</script>
   <script src="kit.js"></script>
-  <script src="art.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

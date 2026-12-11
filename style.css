@@ -345,6 +345,7 @@ kbd { background: #14141d; border-color: #252532; }
   .menu-text, .kind-main .menu-text { font-size: 13px; line-height: 1.4; }
   .menu-head { gap: 4px; }
 }
+
 .seg button.on, .opt-cards button.on { background: #6a4af0; border-color: transparent; color: #fff; }
 .seg { background: #1c1c27; border: 1px solid #252532; }
 .seg button { color: #f2f2f7; }
