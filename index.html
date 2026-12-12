@@ -1,35 +1,78 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0a0f">
   <title>Ball Sort</title>
+  <script src="ui/pewplay-theme.js"></script>
+  <link rel="stylesheet" href="ui/pewplay-ui.css">
   <link rel="stylesheet" href="style.css">
-  <style>:root { --bg: #0a0a0f; --accent: #7c5cfc; }</style>
 </head>
 <body>
-  <main id="game-container">
-    <canvas id="game" aria-label="Ball Sort game area"></canvas>
+  <main id="app">
+    <canvas id="game" aria-label="Ball Sort tubes"></canvas>
 
     <div class="topbar">
-      <button id="pause-btn" class="icon-btn" type="button" aria-label="Pause"></button>
-      <button id="mute-btn" class="icon-btn" type="button" aria-label="Mute"></button>
+      <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+      </button>
+      <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
     </div>
 
-    <!-- Menu / pausa / fine partita -->
-    <div id="overlay" class="overlay">
-      <div class="overlay-content">
-        <h1 id="overlay-title"></h1>
-        <p id="overlay-text"></p>
-        <div id="overlay-choices"></div>
-        <div id="overlay-buttons"></div>
+    <div id="tools" class="tools hidden">
+      <button id="btn-undo" class="pp-btn" type="button">Undo</button>
+      <button id="btn-tube" class="pp-btn" type="button">+ Tube</button>
+      <button id="btn-restart" class="pp-btn" type="button">Restart</button>
+    </div>
+
+    <section id="start" class="pp-start" aria-labelledby="start-title">
+      <div class="pp-start-inner">
+        <header class="pp-start-head">
+          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#eef0f6"/><path d="M10 10v26a5 5 0 0 0 10 0V10M21 10v26a5 5 0 0 0 10 0V10M32 10v26a5 5 0 0 0 10 0V10" fill="#fff" stroke="#8b8aa3" stroke-width="1.6"/><circle cx="15" cy="36" r="3.6" fill="#ef5b4c"/><circle cx="15" cy="28" r="3.6" fill="#3b82f6"/><circle cx="26" cy="36" r="3.6" fill="#34c06a"/><circle cx="26" cy="28" r="3.6" fill="#34c06a"/><circle cx="26" cy="20" r="3.6" fill="#34c06a"/><circle cx="37" cy="36" r="3.6" fill="#3b82f6"/><circle cx="37" cy="28" r="3.6" fill="#ef5b4c"/></svg>
+          <div>
+            <h1 id="start-title" class="pp-start-title">Ball Sort</h1>
+            <p class="pp-start-lead">Move the balls between tubes until every tube holds one colour.</p>
+          </div>
+        </header>
+        <div class="pp-modes">
+          <article class="pp-mode">
+            <svg class="pp-mode-art" viewBox="0 0 160 90" aria-hidden="true"><g fill="#fff" stroke="#8b8aa3" stroke-width="1.5"><path d="M34 14v52a8 8 0 0 0 16 0V14"/><path d="M60 14v52a8 8 0 0 0 16 0V14"/><path d="M86 14v52a8 8 0 0 0 16 0V14"/><path d="M112 14v52a8 8 0 0 0 16 0V14"/></g><circle cx="42" cy="66" r="6" fill="#ef5b4c"/><circle cx="42" cy="53" r="6" fill="#3b82f6"/><circle cx="42" cy="40" r="6" fill="#f5c542"/><circle cx="68" cy="66" r="6" fill="#3b82f6"/><circle cx="68" cy="53" r="6" fill="#ef5b4c"/><circle cx="94" cy="66" r="6" fill="#f5c542"/><circle cx="94" cy="53" r="6" fill="#f5c542"/><circle cx="120" cy="66" r="6" fill="#ef5b4c"/><rect x="8" y="78" width="144" height="4" rx="2" fill="#d9d8e3"/></svg>
+            <h2 class="pp-mode-title">Levels</h2>
+            <p id="levels-text" class="pp-mode-text">Start with three colours; every few levels adds one more.</p>
+            <button id="btn-levels" class="pp-btn primary" type="button">Play level 1</button>
+          </article>
+          <article class="pp-mode">
+            <svg class="pp-mode-art" viewBox="0 0 160 90" aria-hidden="true"><g fill="#fff" stroke="#8b8aa3" stroke-width="1.5"><path d="M22 14v52a8 8 0 0 0 16 0V14"/><path d="M46 14v52a8 8 0 0 0 16 0V14"/><path d="M70 14v52a8 8 0 0 0 16 0V14"/><path d="M94 14v52a8 8 0 0 0 16 0V14"/><path d="M118 14v52a8 8 0 0 0 16 0V14"/></g><circle cx="30" cy="66" r="6" fill="#a35ee8"/><circle cx="30" cy="53" r="6" fill="#2ed1cf"/><circle cx="54" cy="66" r="6" fill="#f58a3a"/><circle cx="54" cy="53" r="6" fill="#a35ee8"/><circle cx="54" cy="40" r="6" fill="#2ed1cf"/><circle cx="78" cy="66" r="6" fill="#2ed1cf"/><circle cx="102" cy="66" r="6" fill="#f58a3a"/><circle cx="102" cy="53" r="6" fill="#f58a3a"/><circle cx="126" cy="66" r="6" fill="#a35ee8"/><rect x="8" y="78" width="144" height="4" rx="2" fill="#d9d8e3"/></svg>
+            <h2 class="pp-mode-title">Quick puzzle</h2>
+            <p class="pp-mode-text">A new random puzzle of the size you like. No progress to lose.</p>
+            <div class="pp-seg" role="group" aria-label="Puzzle size">
+              <button class="seg-btn" type="button" data-size="0">Small</button>
+              <button class="seg-btn" type="button" data-size="1">Medium</button>
+              <button class="seg-btn" type="button" data-size="2">Large</button>
+            </div>
+            <button id="btn-quick" class="pp-btn primary" type="button">Play</button>
+          </article>
+        </div>
+        <p id="record" class="pp-start-foot"></p>
+      </div>
+    </section>
+
+    <div id="overlay" class="pp-overlay hidden">
+      <div class="pp-panel" role="dialog" aria-labelledby="ov-name">
+        <div class="pp-head">
+          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#eef0f6"/><path d="M10 10v26a5 5 0 0 0 10 0V10M21 10v26a5 5 0 0 0 10 0V10M32 10v26a5 5 0 0 0 10 0V10" fill="#fff" stroke="#8b8aa3" stroke-width="1.6"/><circle cx="15" cy="36" r="3.6" fill="#ef5b4c"/><circle cx="15" cy="28" r="3.6" fill="#3b82f6"/><circle cx="26" cy="36" r="3.6" fill="#34c06a"/><circle cx="26" cy="28" r="3.6" fill="#34c06a"/><circle cx="26" cy="20" r="3.6" fill="#34c06a"/><circle cx="37" cy="36" r="3.6" fill="#3b82f6"/><circle cx="37" cy="28" r="3.6" fill="#ef5b4c"/></svg>
+          <div id="ov-title" class="pp-eyebrow"></div>
+          <h1 id="ov-name" class="pp-title">Ball Sort</h1>
+        </div>
+        <p id="ov-text" class="pp-text"></p>
+        <div id="actions" class="pp-actions"></div>
       </div>
     </div>
   </main>
 
-  <!-- Percorsi SEMPRE relativi: il gioco viene pubblicato in /<nome-repo>/play/ -->
-  <script>window.PP_INFO = {"howToPlay": "Tap a tube to pick up its top ball, then tap another tube to drop it there. A ball can go into an empty tube or onto a ball of the same colour, if there is room. Fill every tube with four balls of one colour to finish the level. With the keyboard, move the marker with the arrow keys and press Space or Enter to pick up and drop.", "controls": [{"input": "Tap / Click", "action": "Pick up and drop balls"}, {"input": "← / → (A / D), ↑ / ↓", "action": "Move the tube marker"}, {"input": "Space / Enter", "action": "Pick up or drop on the marked tube"}, {"input": "1 – 9, 0", "action": "Select one of the first ten tubes"}, {"input": "Z / U", "action": "Undo"}, {"input": "T", "action": "Add the extra tube"}, {"input": "R", "action": "Restart the level"}, {"input": "Esc / P", "action": "Pause"}], "tips": ["Keep at least one tube empty for as long as you can.", "Move balls onto matching colours before using an empty tube.", "Look for colours whose last ball is near the top: they are easy to finish.", "The extra tube is a lifeline: save it for the hardest levels.", "Use the symbols on the balls when two colours look similar."]};</script>
-  <script src="kit.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
