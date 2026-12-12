@@ -182,28 +182,56 @@
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     layout();
   }
-  // sceglie il numero di righe che dà le provette più grandi
-  function layout() {
-    if (!tubes) return;
-    const top = 70, bottom = 78, n = tubes.length;
-    const availH = H - top - bottom;
+  // Margini dal bordo (in px CSS, come snake/blast-maze): provette e scritte a EDGE dai bordi, pulsanti
+  // Undo/+ Tube/Restart a CTRL_SIDE dai lati e CTRL_BOTTOM dal fondo, GAP tra pulsanti e provette;
+  // riga in alto a HEAD_X dai lati e HEAD_Y dall'alto (angoli arrotondati del telefono). In più la zona
+  // sicura del telefono, letta da un div nascosto con padding env(safe-area-inset-*).
+  const EDGE = 16, CTRL_SIDE = 24, CTRL_BOTTOM = 26, GAP = 14, HEAD_X = 24, HEAD_Y = 16;
+  const TOOLS_H = 46, TOOLS_COL_W = 120;   // riga dei pulsanti sotto, o colonna a destra (telefono in orizzontale)
+  let SAFE = { t: 0, r: 0, b: 0, l: 0 }, safeEl = null;
+  function readSafe() {
+    if (!safeEl) {
+      safeEl = document.createElement('div');
+      safeEl.style.cssText = 'position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
+      document.body.appendChild(safeEl);
+    }
+    const cs = getComputedStyle(safeEl);
+    SAFE = { t: parseFloat(cs.paddingTop) || 0, r: parseFloat(cs.paddingRight) || 0, b: parseFloat(cs.paddingBottom) || 0, l: parseFloat(cs.paddingLeft) || 0 };
+  }
+  // dimensione delle provette in un'area: sceglie il numero di righe che le fa più grandi
+  function fit(area) {
+    const n = tubes.length;
     let best = null;
     for (let rows = 1; rows <= 4; rows++) {
       const perRow = Math.ceil(n / rows);
       if (rows > 1 && Math.ceil(n / (rows - 1)) === perRow) continue;
-      const tw = Math.min((W - 24) / perRow / 1.6, availH / rows / (CAP * 1.18 + 1.5), 64);
+      // larghezza di una fila: provette + spazi + mensola che sporge di 0.45 provette per lato
+      const tw = Math.min(area.w / (perRow * 1.6 + 0.3), area.h / rows / (CAP * 1.18 + 1.5), 64);
       if (!best || tw > best.tw + 0.5) best = { tw, perRow, rowsN: rows };
     }
-    const { tw, perRow, rowsN } = best;
+    return best;
+  }
+  // prova i pulsanti sotto e (in orizzontale) in colonna a destra: tiene la disposizione con le provette più grandi
+  function layout() {
+    if (!tubes) return;
+    readSafe();
+    const top = SAFE.t + HEAD_Y + 54;                    // sotto la riga con livello, mosse e tempo
+    const x0 = SAFE.l + EDGE, fullW = W - SAFE.l - SAFE.r - EDGE * 2;
+    const cands = [{ side: false, area: { x: x0, y: top, w: fullW, h: H - top - SAFE.b - CTRL_BOTTOM - TOOLS_H - GAP } }];
+    if (W > H) cands.push({ side: true, area: { x: x0, y: top, w: W - x0 - SAFE.r - CTRL_SIDE - TOOLS_COL_W - GAP, h: H - top - SAFE.b - EDGE } });
+    let best = null;
+    for (const c of cands) { const f = fit(c.area); if (!best || f.tw > best.f.tw + 0.5) best = { c, f }; }
+    const { tw, perRow, rowsN } = best.f;
     const th = tw * (CAP * 1.18 + 0.35), gap = tw * 0.6;
-    geo = { tw, th, gap, perRow, rowsN, top, bottom, rowH: th + tw * 1.15 };
+    toolsEl.classList.toggle('side', best.c.side);
+    geo = { tw, th, gap, perRow, rowsN, area: best.c.area, rowH: th + tw * 1.15 };
   }
   function tubePos(i) {
-    const { tw, gap, perRow, rowsN, rowH, top, bottom } = geo;
+    const { tw, gap, perRow, rowsN, rowH, area } = geo;
     const row = Math.floor(i / perRow), inRow = Math.min(perRow, tubes.length - row * perRow), col = i % perRow;
     const total = inRow * tw + (inRow - 1) * gap;
-    const y0 = top + tw * 0.75 + Math.max(0, (H - top - bottom - rowsN * rowH) / 2);
-    return { x: W / 2 - total / 2 + col * (tw + gap), y: y0 + row * rowH };
+    const y0 = area.y + tw * 0.75 + Math.max(0, (area.h - rowsN * rowH) / 2);
+    return { x: area.x + area.w / 2 - total / 2 + col * (tw + gap), y: y0 + row * rowH };
   }
   const ballR = () => geo.tw * 0.4;
   const ballXY = (i, k) => { const p = tubePos(i), r = ballR(); return { x: p.x + geo.tw / 2, y: p.y + geo.th - r - geo.tw * 0.1 - k * r * 2.3 }; };
@@ -299,9 +327,9 @@
         ball(x, y, r, anim.color);
       }
     }
-    const left = 16;
-    text(mode === 'levels' ? 'Level ' + level : SIZES[size].name + ' puzzle', left, 28, 19, COL.text, 'left', 800);
-    text(moves + (moves === 1 ? ' move · ' : ' moves · ') + clock(time) + (W > 360 ? ' · ' + (tubes.length - 2 - (extraUsed ? 1 : 0)) + ' colours' : ''), left, 50, 13, COL.text2, 'left', 600);
+    const left = SAFE.l + HEAD_X, hy = SAFE.t + HEAD_Y;   // riga in alto lontana dagli angoli arrotondati
+    text(mode === 'levels' ? 'Level ' + level : SIZES[size].name + ' puzzle', left, hy + 11, 19, COL.text, 'left', 800);
+    text(moves + (moves === 1 ? ' move · ' : ' moves · ') + clock(time) + (W > 360 ? ' · ' + (tubes.length - 2 - (extraUsed ? 1 : 0)) + ' colours' : ''), left, hy + 33, 13, COL.text2, 'left', 600);
   }
 
   // ── gioco ─────────────────────────────────────────

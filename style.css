@@ -20,8 +20,8 @@ html, body {
 
 .topbar {
   position: absolute;
-  top: max(8px, env(safe-area-inset-top));
-  right: max(8px, env(safe-area-inset-right));
+  top: calc(16px + env(safe-area-inset-top));      /* lontano dall'angolo arrotondato del telefono */
+  right: calc(24px + env(safe-area-inset-right));
   display: flex;
   gap: 8px;
   z-index: 4;
@@ -30,13 +30,22 @@ html, body {
 .tools {
   position: absolute;
   left: 50%;
-  bottom: max(12px, env(safe-area-inset-bottom));
+  bottom: calc(26px + env(safe-area-inset-bottom));   /* sopra la barra dei gesti, 24 px dai lati */
   transform: translateX(-50%);
   display: flex;
   gap: 8px;
   z-index: 4;
-  width: min(372px, calc(100% - 24px));
+  width: min(372px, calc(100% - 48px - env(safe-area-inset-left) - env(safe-area-inset-right)));
 }
+/* telefono in orizzontale, se lascia le provette più grandi (game.js, layout): colonna in basso a destra */
+.tools.side {
+  left: auto;
+  right: calc(24px + env(safe-area-inset-right));
+  transform: none;
+  flex-direction: column;
+  width: 120px;
+}
+.tools.side .pp-btn { flex: 0 0 auto; }
 .tools.hidden { display: none; }
 .tools .pp-btn { flex: 1 1 0; min-height: 46px; padding: 8px 10px; }
 .tools .pp-btn:disabled { opacity: 0.45; cursor: default; }
