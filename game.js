@@ -14,8 +14,8 @@
 
   // palette del canvas per i due temi del sito
   const THEMES = {
-    dark: { bg: '#0a0a0f', tube: '#14141d', edge: '#4a4a60', shelf: '#1c1c27', text: '#f2f2f7', text2: '#a1a1b3', accent: '#8b70ff', ok: '#3fcf78', ballEdge: 'rgba(0,0,0,0)' },
-    light: { bg: '#f7f7fa', tube: '#ffffff', edge: '#a9a8bc', shelf: '#e2e1e8', text: '#161622', text2: '#5f5f73', accent: '#6a4af0', ok: '#1d8049', ballEdge: 'rgba(20,20,40,.22)' },
+    dark: { bg: '#16302a', bg2: '#0d1b16', tube: 'rgba(190,230,215,.10)', edge: '#7fa393', shelf: '#6d4c2f', shelfEdge: '#4a3421', text: '#eef7f2', text2: '#a9c6ba', accent: '#f0a832', ok: '#3fcf78', ballEdge: 'rgba(0,0,0,.25)', bubble: 'rgba(190,230,215,.07)' },
+    light: { bg: '#eef7ee', bg2: '#c9e6d4', tube: 'rgba(255,255,255,.55)', edge: '#8fb3a4', shelf: '#b98a5a', shelfEdge: '#8a6544', text: '#17352e', text2: '#5f7a70', accent: '#d97706', ok: '#1d8049', ballEdge: 'rgba(20,50,40,.22)', bubble: 'rgba(18,131,111,.08)' },
   };
   let COL = THEMES.dark;
   function applyTheme() { COL = THEMES[(window.PewPlayTheme && window.PewPlayTheme.get()) || 'dark'] || THEMES.dark; }
@@ -35,7 +35,10 @@
   const canvas = $('game'), ctx = canvas.getContext('2d');
   const startEl = $('start'), overlay = $('overlay'), ovTitle = $('ov-title'), ovText = $('ov-text'), actionsEl = $('actions');
   const toolsEl = $('tools'), btnUndo = $('btn-undo'), btnTube = $('btn-tube'), btnRestart = $('btn-restart');
-  const btnPause = $('btn-pause'), btnSound = $('btn-sound'), recordEl = $('record');
+  const btnPause = $('btn-pause'), btnSound = $('btn-sound'), btnFs = $('btn-fullscreen'), recordEl = $('record');
+  const hudMode = $('hud-mode'), hudModeName = $('hud-mode-name'), hudModeSub = $('hud-mode-sub');
+  const scoreEl = $('scoreboard'), sbMoves = $('sb-moves'), sbTime = $('sb-time');
+  const sbSorted = $('sb-sorted'), sbStatus = $('sb-status'), sbColours = $('sb-colours'), sbBest = $('sb-best');
   const segBtns = Array.from(document.querySelectorAll('.seg-btn'));
 
   // ── stato ─────────────────────────────────────────
@@ -187,7 +190,7 @@
   // riga in alto a HEAD_X dai lati e HEAD_Y dall'alto (angoli arrotondati del telefono). In più la zona
   // sicura del telefono, letta da un div nascosto con padding env(safe-area-inset-*).
   const EDGE = 16, CTRL_SIDE = 24, CTRL_BOTTOM = 26, GAP = 14, HEAD_X = 24, HEAD_Y = 16;
-  const TOOLS_H = 46, TOOLS_COL_W = 120;   // riga dei pulsanti sotto, o colonna a destra (telefono in orizzontale)
+  const TOOLS_H = 52, TOOLS_COL_W = 124;   // riga dei pulsanti sotto, o colonna a destra (telefono in orizzontale)
   let SAFE = { t: 0, r: 0, b: 0, l: 0 }, safeEl = null;
   function readSafe() {
     if (!safeEl) {
@@ -206,7 +209,7 @@
       const perRow = Math.ceil(n / rows);
       if (rows > 1 && Math.ceil(n / (rows - 1)) === perRow) continue;
       // larghezza di una fila: provette + spazi + mensola che sporge di 0.45 provette per lato
-      const tw = Math.min(area.w / (perRow * 1.6 + 0.3), area.h / rows / (CAP * 1.18 + 1.5), 64);
+      const tw = Math.min(area.w / (perRow * 1.6 + 0.3), area.h / rows / (CAP * 1.18 + 1.5), 78);
       if (!best || tw > best.tw + 0.5) best = { tw, perRow, rowsN: rows };
     }
     return best;
@@ -215,7 +218,9 @@
   function layout() {
     if (!tubes) return;
     readSafe();
-    const top = SAFE.t + HEAD_Y + 54;                    // sotto la riga con livello, mosse e tempo
+    const short = H <= 520 && W > H, narrow = W <= 640 && !short;
+    // zero-bar HUD: mode + scoreboard row on top (two rows on a portrait phone)
+    const top = SAFE.t + (narrow ? 14 + 42 + 10 + 76 + 12 : short ? 14 + 62 + 10 : 18 + 88 + 14);
     const x0 = SAFE.l + EDGE, fullW = W - SAFE.l - SAFE.r - EDGE * 2;
     const cands = [{ side: false, area: { x: x0, y: top, w: fullW, h: H - top - SAFE.b - CTRL_BOTTOM - TOOLS_H - GAP } }];
     if (W > H) cands.push({ side: true, area: { x: x0, y: top, w: W - x0 - SAFE.r - CTRL_SIDE - TOOLS_COL_W - GAP, h: H - top - SAFE.b - EDGE } });
@@ -263,9 +268,14 @@
     }
   }
   function ball(x, y, r, ci) {
+    ctx.save();
+    ctx.shadowColor = 'rgba(23,53,46,.3)'; ctx.shadowBlur = r * 0.25; ctx.shadowOffsetY = r * 0.12;
     ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = COLORS[ci]; ctx.fill();
+    ctx.restore();
     ctx.lineWidth = 1; ctx.strokeStyle = COL.ballEdge; ctx.stroke();
-    if (r > 7) glyph(SHAPES[ci], x, y, r * 0.62, INK[ci]);
+    ctx.beginPath(); ctx.arc(x - r * 0.36, y - r * 0.42, r * 0.24, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fill();
+    if (r > 7) glyph(SHAPES[ci], x, y + r * 0.08, r * 0.58, INK[ci]);
   }
   function text(s, x, y, size, color, align, weight) {
     ctx.font = (weight || 700) + ' ' + size + 'px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
@@ -275,20 +285,35 @@
 
   function draw() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = COL.bg; ctx.fillRect(0, 0, W, H);
+    const grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, COL.bg); grad.addColorStop(1, COL.bg2);
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = COL.bubble;
+    for (let i = 0; i < 14; i++) {
+      const bx = ((i * 197) % 100) / 100 * W, by = ((i * 131) % 100) / 100 * H, br = 14 + (i * 37) % 46;
+      ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill();
+    }
     if (!tubes || state === 'menu') return;
     const { tw, th, perRow, rowsN } = geo, r = ballR();
     // mensole: una striscia piatta sotto ogni fila
     for (let row = 0; row < rowsN; row++) {
       const i0 = row * perRow, i1 = Math.min(tubes.length, i0 + perRow) - 1;
       const a = tubePos(i0), b = tubePos(i1);
-      rr(a.x - tw * 0.45, a.y + th + tw * 0.12, b.x - a.x + tw * 1.9, Math.max(6, tw * 0.16), 4);
+      const sh = Math.max(8, tw * 0.2);
+      ctx.save();
+      ctx.shadowColor = 'rgba(23,53,46,.35)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 5;
+      rr(a.x - tw * 0.45, a.y + th + tw * 0.12, b.x - a.x + tw * 1.9, sh, 4);
       ctx.fillStyle = COL.shelf; ctx.fill();
+      ctx.restore();
+      rr(a.x - tw * 0.45, a.y + th + tw * 0.12 + sh - 3, b.x - a.x + tw * 1.9, 3, 2);
+      ctx.fillStyle = COL.shelfEdge; ctx.fill();
     }
     tubes.forEach((tb, i) => {
       const p = tubePos(i), ok = tubeDone(i);
       tubePath(p.x, p.y, tw, th);
       ctx.fillStyle = COL.tube; ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.35)';
+      ctx.fillRect(p.x + tw * 0.14, p.y + tw * 0.18, Math.max(2, tw * 0.09), th - tw * 0.55);
       const hide = anim && anim.b === i ? anim.n : 0;
       tb.forEach((c, k) => {
         if (k >= tb.length - hide) return;
@@ -327,9 +352,7 @@
         ball(x, y, r, anim.color);
       }
     }
-    const left = SAFE.l + HEAD_X, hy = SAFE.t + HEAD_Y;   // riga in alto lontana dagli angoli arrotondati
-    text(mode === 'levels' ? 'Level ' + level : SIZES[size].name + ' puzzle', left, hy + 11, 19, COL.text, 'left', 800);
-    text(moves + (moves === 1 ? ' move · ' : ' moves · ') + clock(time) + (W > 360 ? ' · ' + (tubes.length - 2 - (extraUsed ? 1 : 0)) + ' colours' : ''), left, hy + 33, 13, COL.text2, 'left', 600);
+    hud();
   }
 
   // ── gioco ─────────────────────────────────────────
@@ -362,6 +385,29 @@
     requestAnimationFrame(frame);
   }
 
+  // ── HUD (HTML): mode top-left, moves/time scoreboard top-centre ──
+  let hudCache = '';
+  function hud() {
+    const inGame = state !== 'menu' && tubes;
+    hudMode.classList.toggle('hidden', !inGame);
+    scoreEl.classList.toggle('hidden', !inGame);
+    if (!inGame) { hudCache = ''; return; }
+    const colours = tubes.length - 2 - (extraUsed ? 1 : 0);
+    const sorted = tubes.filter((_, i) => tubeDone(i)).length;
+    const best = mode === 'levels' ? store.get('m-' + level, null) : store.get('q-' + size, null);
+    const key = [mode, level, size, moves, clock(time), sorted, colours, done, best].join('|');
+    if (key === hudCache) return;
+    hudCache = key;
+    hudModeName.textContent = mode === 'levels' ? 'Levels' : 'Quick puzzle';
+    hudModeSub.textContent = mode === 'levels' ? 'Level ' + level + ' · one colour per tube' : SIZES[size].name + ' · one colour per tube';
+    sbMoves.textContent = moves;
+    sbTime.textContent = clock(time);
+    sbSorted.textContent = sorted + ' of ' + colours + ' sorted';
+    sbStatus.textContent = done ? 'Sorted!' : mode === 'levels' ? 'Level ' + level : SIZES[size].name + ' puzzle';
+    sbColours.textContent = colours + ' COLOURS';
+    sbBest.textContent = best !== null ? 'best ' + best + ' moves' : '';
+  }
+
   // ── flusso e pannello ─────────────────────────────
   function play() {
     if (mode === 'levels' && !level) level = store.get('level', 1);
@@ -374,6 +420,7 @@
   }
   function openMenu() {
     state = 'menu';
+    hud();
     overlay.classList.add('hidden');
     toolsEl.classList.add('hidden');
     startEl.classList.remove('hidden');
@@ -437,6 +484,7 @@
   document.addEventListener('keydown', e => {
     const onButton = e.target && e.target.tagName === 'BUTTON';
     if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat) {
+      if (e.code === 'Escape' && fsElement()) return; // Esc leaves fullscreen, no pause
       e.preventDefault();
       if (state === 'playing') pause(); else if (state === 'paused') resume();
       return;
@@ -473,6 +521,30 @@
   press(btnUndo, undo);
   press(btnTube, addTube);
   press(btnRestart, () => { if (state === 'playing' && moves && !done) restartLevel(); });
+  // ── fullscreen: red button inside the game, menu included ──
+  // iPhone Safari has no element fullscreen: the button stays hidden.
+  // If the request is refused (iframe without allowfullscreen) it hides.
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported() {
+    const el = document.documentElement;
+    return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+              (el.requestFullscreen || el.webkitRequestFullscreen));
+  }
+  function syncFs() { btnFs.setAttribute('aria-label', fsElement() ? 'Exit fullscreen' : 'Enter fullscreen'); }
+  if (!fsSupported()) btnFs.classList.add('hidden');
+  document.addEventListener('fullscreenchange', syncFs);
+  document.addEventListener('webkitfullscreenchange', syncFs);
+  press(btnFs, () => {
+    try {
+      let pr;
+      if (fsElement()) pr = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+      else {
+        const el = document.documentElement;
+        pr = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+      }
+      if (pr && pr.catch) pr.catch(() => btnFs.classList.add('hidden'));
+    } catch (err) { btnFs.classList.add('hidden'); }
+  });
   press(btnPause, () => { if (state === 'playing') pause(); else if (state === 'paused') resume(); });
   press(btnSound, () => setSound(!soundOn));
 

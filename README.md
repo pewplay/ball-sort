@@ -2,11 +2,13 @@
 
 ▶ **[Play Ball Sort on PewPlay](https://www.pewplay.com/ball-sort/)** — free, in your browser, no download.
 
-Sort coloured balls into tubes until every tube holds a single colour. Play the growing series of levels or a quick random puzzle; every colour has its own symbol. Free in your browser, light and dark theme.
+Sort coloured balls into glass tubes on wooden shelves until every tube holds a single colour. Play the growing series of levels or a quick random puzzle; every colour has its own symbol. Free in your browser, light and dark theme.
 
 ## How to play
 
-Tap a tube to pick up its top ball, then tap another tube to drop it there. A ball can go into an empty tube or onto a ball of the same colour, if there is room. Fill every tube with four balls of one colour to finish the level.
+Tap a tube to pick up its top balls, then tap another tube to drop them there. Balls can go into an empty tube or onto a ball of the same colour, if there is room. Fill every tube with four balls of one colour to finish the level.
+
+The mode sits at the top left and your moves and time big at the top centre, with the level between them. The red button at the top right toggles fullscreen from inside the game, menu included.
 
 | Input | Action |
 |---|---|
@@ -16,7 +18,8 @@ Tap a tube to pick up its top ball, then tap another tube to drop it there. A ba
 | Z / U | Undo |
 | T | Extra tube |
 | R | Restart |
-| Esc / P | Pause |
+| Red button, top right | Fullscreen on/off (also in the menu) |
+| Esc / P | Pause (in fullscreen, Esc leaves fullscreen) |
 
 ## Run it locally
 
