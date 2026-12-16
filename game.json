@@ -2,7 +2,7 @@
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Ball Sort",
   "description": "Sort coloured balls into tubes until each holds one colour. Endless levels or quick puzzles, with symbols on every ball. Free in your browser.",
-  "about": "Ball Sort is a relaxing colour-sorting puzzle. A row of tubes holds mixed-up coloured balls plus two empty tubes, and your job is to sort them so that every tube contains four balls of a single colour.\n\nYou can only move the ball at the top of a tube, and only onto a ball of the same colour or into an empty tube with room to spare. When several balls of the same colour sit together at the top, they travel together. That simple rule turns every level into a small planning problem: one careless move can fill your free tubes and leave you stuck.\n\nChoose how to play from the start screen. Levels begins with three colours and adds a new one every three levels, up to twelve; the game remembers how far you got and your best number of moves on each level. Quick puzzle deals a fresh random puzzle in small, medium or large size whenever you want a single game. Every colour also carries its own symbol (a dot, a square, a triangle, a star and more), so the balls are easy to tell apart even if some colours look alike to you. Undo any move, restart, or add one extra empty tube per puzzle. There is no timer pressure, and the game follows the light or dark theme of the site.",
+  "about": "Ball Sort is a relaxing colour-sorting puzzle. A row of tubes holds mixed-up coloured balls plus two empty tubes, and your job is to sort them so that every tube contains four balls of a single colour.\n\nYou can only move the ball at the top of a tube, and only onto a ball of the same colour or into an empty tube with room to spare. When several balls of the same colour sit together at the top, they travel together. That simple rule turns every level into a small planning problem: one careless move can fill your free tubes and leave you stuck.\n\nChoose how to play from the start screen. Levels begins with three colours and adds a new one every three levels, up to twelve; the game remembers how far you got and your best number of moves on each level. Quick puzzle deals a fresh random puzzle in small, medium or large size whenever you want a single game. Every colour also carries its own symbol (a dot, a square, a triangle, a star and more), so the balls are easy to tell apart even if some colours look alike to you. Undo any move, restart, or add one extra empty tube per puzzle. There is no timer pressure: your moves and time sit big at the top centre, the mode at the top left, and the red button at the top right toggles fullscreen from inside the game. The game follows the light or dark theme of the site.",
   "howToPlay": "Tap a tube to pick up its top ball, then tap another tube to drop it there. A ball can go into an empty tube or onto a ball of the same colour, if there is room. Fill every tube with four balls of one colour to finish. With the keyboard, move the marker with the arrow keys and press Space or Enter to pick up and drop.",
   "controls": [
     {
@@ -34,8 +34,12 @@
       "action": "Restart the level"
     },
     {
+      "input": "Red button, top right",
+      "action": "Fullscreen on/off (also in the menu)"
+    },
+    {
       "input": "Esc / P",
-      "action": "Pause"
+      "action": "Pause (in fullscreen, Esc leaves fullscreen)"
     }
   ],
   "tips": [
